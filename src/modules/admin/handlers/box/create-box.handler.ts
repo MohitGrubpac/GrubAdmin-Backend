@@ -107,9 +107,9 @@ export const createBoxHandler = createHandlers(
 				vertical_id: vertical,
 				vehicle_number: vehicle_number ?? null,
 				status,
-				power_status: power_status ?? null,
-				health_status: health_status ?? null,
-				ioniser_status: ioniser_status ?? null,
+				power_status: power_status ?? undefined,
+				health_status: health_status ?? undefined,
+				ioniser_status: ioniser_status ?? undefined,
 				battery_percentage: battery_percentage ?? null,
 			});
 		} catch (error: any) {
