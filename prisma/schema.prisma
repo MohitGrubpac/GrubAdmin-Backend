@@ -569,37 +569,37 @@ model box_telemetry_latest {
   id                    String                 @id @default(ulid())
   box_id                String                 @unique
   health_status         box_health_status?     @default(healthy)
-  power_status          hardware_state?        @default(unknown)
+  power_status          hardware_state?        @default(off)
   battery_percentage    Int?
   memory_percentage     Int?
   ext_temp              Int?
   zone1_temp            Int?
   zone2_temp            Int?
-  ioniser_status        hardware_state?        @default(unknown)
-  adas_status           hardware_state?        @default(unknown)
-  bluetooth_status      hardware_state?        @default(unknown)
-  camera_status         hardware_state?        @default(unknown)
-  gps_status            hardware_state?        @default(unknown)
-  gyrosensor_status     hardware_state?        @default(unknown)
-  port_big_status       hardware_state?        @default(unknown)
-  port_small_status     hardware_state?        @default(unknown)
-  save_to_memory_status hardware_state?        @default(unknown)
-  sim_status            hardware_state?        @default(unknown)
-  solar_status          hardware_state?        @default(unknown)
-  turn_signal_status    hardware_state?        @default(unknown)
-  wifi_status           hardware_state?        @default(unknown)
-  advert_screen_status  hardware_state?        @default(unknown)
-  light_status          hardware_state?        @default(unknown)
-  dual_zone_status      hardware_state?        @default(unknown)
+  ioniser_status        hardware_state?        @default(off)
+  adas_status           hardware_state?        @default(off)
+  bluetooth_status      hardware_state?        @default(off)
+  camera_status         hardware_state?        @default(off)
+  gps_status            hardware_state?        @default(off)
+  gyrosensor_status     hardware_state?        @default(off)
+  port_big_status       hardware_state?        @default(off)
+  port_small_status     hardware_state?        @default(off)
+  save_to_memory_status hardware_state?        @default(off)
+  sim_status            hardware_state?        @default(off)
+  solar_status          hardware_state?        @default(off)
+  turn_signal_status    hardware_state?        @default(off)
+  wifi_status           hardware_state?        @default(off)
+  advert_screen_status  hardware_state?        @default(off)
+  light_status          hardware_state?        @default(off)
+  dual_zone_status      hardware_state?        @default(off)
   connection_status     box_connection_status? @default(unknown)
 
   battery_1_percentage  Int?
   battery_2_percentage  Int?
   zone1_target_temp     Int?
   zone2_target_temp     Int?
-  charging_status       hardware_state?        @default(unknown)
-  zone1_status          hardware_state?        @default(unknown)
-  zone2_status          hardware_state?        @default(unknown)
+  charging_status       hardware_state?        @default(off)
+  zone1_status          hardware_state?        @default(off)
+  zone2_status          hardware_state?        @default(off)
   cellular_signal       String?
 
   latitude              Decimal?  @db.Decimal(10, 7)

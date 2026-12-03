@@ -1,0 +1,20 @@
+-- Change all hardware_state columns in box_telemetry_latest from DEFAULT 'unknown' to DEFAULT 'off'
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "ioniser_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "adas_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "bluetooth_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "camera_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "gps_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "gyrosensor_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "port_big_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "port_small_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "save_to_memory_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "sim_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "solar_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "turn_signal_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "wifi_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "advert_screen_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "light_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "dual_zone_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "charging_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "zone1_status" SET DEFAULT 'off';
+ALTER TABLE "box_telemetry_latest" ALTER COLUMN "zone2_status" SET DEFAULT 'off';

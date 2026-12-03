@@ -107,10 +107,10 @@ export const createBoxHandler = createHandlers(
 				vertical_id: vertical,
 				vehicle_number: vehicle_number ?? null,
 				status,
-				power_status: power_status ?? null,
-				health_status: health_status ?? null,
-				ioniser_status: ioniser_status ?? null,
-				battery_percentage: battery_percentage ?? null,
+				power_status: power_status ?? "off",
+				health_status: health_status ?? undefined,
+				ioniser_status: ioniser_status ?? "off",
+				battery_percentage: battery_percentage,
 			});
 		} catch (error: any) {
 			if (error instanceof Prisma.PrismaClientKnownRequestError) {
