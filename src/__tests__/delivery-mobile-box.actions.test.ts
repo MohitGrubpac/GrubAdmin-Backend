@@ -1,4 +1,6 @@
 import { describe, expect, test, mock, beforeEach } from "bun:test";
+import { Hono } from "hono";
+import { updateBoxSettingsBodyValidator } from "@/modules/delivery-mobile/validators/box.validators";
 import { APIError } from "@/types/error";
 
 const mockPrisma = {
@@ -10,6 +12,10 @@ const mockPrisma = {
 		create: mock(() => Promise.resolve({})),
 	},
 	box: {
+		update: mock(async (args: { data: { telemetry: { upsert: { create: object; update: object } } } }) => ({
+			id: "box-ulid", box_display_id: "GP-1",
+			telemetry: { dual_zone_status: "on", zone2_status: "on", ...args.data.telemetry.upsert.update },
+		})),
 		findFirst: mock(() => Promise.resolve(null)),
 		updateMany: mock(() => Promise.resolve({ count: 1 })),
 	},
@@ -27,7 +33,7 @@ mock.module("@/db", () => ({
 	getMongoConnectionState: () => "connected",
 }));
 
-const { registerDriverBox, resolveDriverBoxById } = await import(
+const { registerDriverBox, resolveDriverBoxById, updateDriverBoxSettings } = await import(
 	"@/db/actions/delivery-mobile/box.actions.ts"
 );
 
@@ -190,5 +196,59 @@ describe("delivery-mobile box actions — registerDriverBox", () => {
 				client_id: "client-1",
 			}),
 		).rejects.toMatchObject({ code: 403 });
+	});
+});
+
+describe("delivery-mobile zone settings", () => {
+	const app = new Hono()
+		.onError((err, c) => c.json({ message: err.message }, err instanceof APIError ? 400 : 500))
+		.patch("/", updateBoxSettingsBodyValidator, async (c) => {
+			const result = await updateDriverBoxSettings({
+				box_id: "box-ulid", client_id: "client-1", employee_id: "driver-1",
+				patch: c.req.valid("json"),
+			});
+			return c.json(result.settings);
+		});
+
+	const send = (body: object) => app.request("/", {
+		method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+	});
+
+	beforeEach(() => {
+		mockPrisma.box.update.mockClear();
+		mockPrisma.vertical_delivery_employee_box.findFirst.mockResolvedValue({
+			status: "shared", box: { id: "box-ulid" },
+		} as any);
+	});
+
+	for (const zone of [1, 2]) {
+		for (const enabled of [true, false]) {
+			test("zone " + zone + " alone accepts " + enabled, async () => {
+				const field = "zone_" + zone + "_status";
+				const response = await send({ [field]: enabled });
+				expect(response.status).toBe(200);
+				const settings = await response.json();
+				expect(settings).toMatchObject({ [field]: enabled, is_dual_zone: true });
+				if (zone === 1) expect(settings).toMatchObject({ zone_2_status: true });
+				const data = { ["zone" + zone + "_status"]: enabled ? "on" : "off" };
+				expect(mockPrisma.box.update.mock.calls[0]![0].data.telemetry.upsert)
+					.toEqual({ create: data, update: data });
+			});
+		}
+	}
+
+	test("mixed settings persist both zones and existing fields together", async () => {
+		const patch = { zone_1_status: true, zone_2_status: false, is_dual_zone: false, light_enabled: true };
+		const response = await send(patch);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject(patch);
+		expect(mockPrisma.box.update).toHaveBeenCalledTimes(1);
+	});
+
+	test("empty, unknown and non-boolean patches still fail before writing", async () => {
+		for (const patch of [{}, { unknown: true }, { zone_1_status: "false" }, { zone_2_status: null }]) {
+			expect((await send(patch)).status).toBe(400);
+		}
+		expect(mockPrisma.box.update).not.toHaveBeenCalled();
 	});
 });
