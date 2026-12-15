@@ -38,6 +38,8 @@ export interface MobileBoxDetails extends MobileBoxSummary {
 }
 
 export interface MobileBoxSettingsPatch {
+	zone_1_status?: boolean;
+	zone_2_status?: boolean;
 	is_dual_zone?: boolean;
 	zone_1_temp?: number;
 	zone_2_temp?: number;
