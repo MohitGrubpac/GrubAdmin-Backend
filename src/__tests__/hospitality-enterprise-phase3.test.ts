@@ -1,6 +1,6 @@
 import { describe, expect, test, beforeEach } from "bun:test";
 import { Hono } from "hono";
-import { hospitalityRouter } from "@/modules/hospitality";
+import { hospitalityRouter } from "./hospitality-middleware.fixture";
 import {
 	clearHospitalityMetricsForTests,
 	getHospitalityMetricsSnapshot,
