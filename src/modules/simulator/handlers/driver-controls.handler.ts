@@ -1,3 +1,5 @@
+import { deliveryZoneUpdate, hasZonePatch } from "@/utils/delivery-zones.ts";
+import { DELIVERY_VERTICAL_NAME } from "@/configs/constants.ts";
 import { createHandlers } from "@/utils/hono-factory.ts";
 import { boxIdParamValidator } from "../validators/simulator.validators.ts";
 import { zValidator } from "@hono/zod-validator";
@@ -24,6 +26,24 @@ export const updateSettingsHandler = createHandlers(
 		await enforceSimulatorHeartbeatTimeout(box_id);
 
 		const mappedData: any = {};
+		if (hasZonePatch(body)) {
+			const box = await prisma.box.findUnique({
+				where: { id: box_id },
+				select: {
+					vertical: { select: { name: true } },
+					telemetry: { select: { zone1_status: true, zone2_status: true } },
+				},
+			});
+			if (box?.vertical?.name === DELIVERY_VERTICAL_NAME) {
+				const zones = z.object({
+					is_dual_zone: z.boolean().optional(),
+					zone_1_status: z.boolean().optional(),
+					zone_2_status: z.boolean().optional(),
+				}).safeParse(body);
+				if (!zones.success) return validatorErrorHandler(zones.error);
+				Object.assign(mappedData, deliveryZoneUpdate(zones.data, box.telemetry));
+			}
+		}
 		if (body.is_power_on !== undefined) mappedData.power_status = body.is_power_on ? "on" : "off";
 		if (body.zone_1_target_temp !== undefined) mappedData.zone1_temp = body.zone_1_target_temp;
 		if (body.zone_2_target_temp !== undefined) mappedData.zone2_temp = body.zone_2_target_temp;

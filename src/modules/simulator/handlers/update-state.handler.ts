@@ -1,3 +1,5 @@
+import { deliveryZoneUpdate, hasZonePatch } from "@/utils/delivery-zones.ts";
+import { DELIVERY_VERTICAL_NAME } from "@/configs/constants.ts";
 import { createHandlers } from "@/utils/hono-factory.ts";
 import { updateTelemetryValidator, boxIdParamValidator } from "../validators/simulator.validators.ts";
 import {
@@ -37,6 +39,7 @@ export const updateStateHandler = createHandlers(
 			select: {
 				client_id: true,
 				vertical_id: true,
+				vertical: { select: { name: true } },
 				telemetry: true,
 			},
 		});
@@ -81,9 +84,13 @@ export const updateStateHandler = createHandlers(
 
 		if (body.is_power_on !== undefined) mappedData.power_status = body.is_power_on ? "on" : "off";
 		if (body.is_charging !== undefined) mappedData.charging_status = body.is_charging ? "on" : "off";
-		if (body.zone_1_status !== undefined) mappedData.zone1_status = body.zone_1_status ? "on" : "off";
-		if (body.zone_2_status !== undefined) mappedData.zone2_status = body.zone_2_status ? "on" : "off";
-		if (body.is_dual_zone !== undefined) mappedData.dual_zone_status = body.is_dual_zone ? "on" : "off";
+		if (existingBox.vertical?.name === DELIVERY_VERTICAL_NAME && hasZonePatch(body)) {
+			Object.assign(mappedData, deliveryZoneUpdate(body, existingBox.telemetry));
+		} else {
+			if (body.zone_1_status !== undefined) mappedData.zone1_status = body.zone_1_status ? "on" : "off";
+			if (body.zone_2_status !== undefined) mappedData.zone2_status = body.zone_2_status ? "on" : "off";
+			if (body.is_dual_zone !== undefined) mappedData.dual_zone_status = body.is_dual_zone ? "on" : "off";
+		}
 
 		if (body.bluetooth_available !== undefined) mappedData.bluetooth_status = body.bluetooth_available ? "on" : "off";
 		if (body.wifi_connected !== undefined) mappedData.wifi_status = body.wifi_connected ? "on" : "off";
