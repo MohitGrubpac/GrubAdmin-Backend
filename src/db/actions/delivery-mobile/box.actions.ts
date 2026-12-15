@@ -1,3 +1,4 @@
+import { deliveryZoneUpdate, hasZonePatch } from "@/utils/delivery-zones.ts";
 import { prisma } from "@/db";
 import { actionGrubpac, updateBoxLockStatus } from "@/db/actions/box.actions.ts";
 import { DeliveryEmployeeOtp } from "@/db/mongo-schema";
@@ -423,9 +424,6 @@ export const unlinkDriverBox = async (args: {
 
 const mapSettingsPatchToGrubpac = (patch: MobileBoxSettingsPatch) => {
 	const payload: {
-		dual_zone_status?: hardware_state;
-		zone1_status?: hardware_state;
-		zone2_status?: hardware_state;
 		zone1_temp?: number;
 		zone2_temp?: number;
 		advert_screen_status?: hardware_state;
@@ -433,15 +431,6 @@ const mapSettingsPatchToGrubpac = (patch: MobileBoxSettingsPatch) => {
 		light_status?: hardware_state;
 	} = {};
 
-	if (patch.is_dual_zone !== undefined) {
-		payload.dual_zone_status = boolToHardwareState(patch.is_dual_zone);
-	}
-	if (patch.zone_1_status !== undefined) {
-		payload.zone1_status = boolToHardwareState(patch.zone_1_status);
-	}
-	if (patch.zone_2_status !== undefined) {
-		payload.zone2_status = boolToHardwareState(patch.zone_2_status);
-	}
 	if (patch.zone_1_temp !== undefined) {
 		payload.zone1_temp = patch.zone_1_temp;
 	}
@@ -475,12 +464,13 @@ export const updateDriverBoxSettings = async (args: {
 	const { box } = await resolveDriverBoxById(args);
 	const grubpacPayload = mapSettingsPatchToGrubpac(args.patch);
 
-	if (grubpacPayload.zone1_status !== undefined || grubpacPayload.zone2_status !== undefined) {
+	if (hasZonePatch(args.patch)) {
+		const data = { ...grubpacPayload, ...deliveryZoneUpdate(args.patch, box.telemetry) };
 		// Apply mixed settings together, even before the first telemetry sample arrives.
 		const updated = await prisma.box.update({
 			where: boxWhereForDriver(box.id, args.client_id),
 			data: {
-				telemetry: { upsert: { create: grubpacPayload, update: grubpacPayload } },
+				telemetry: { upsert: { create: data, update: data } },
 			},
 			select: { id: true, box_display_id: true, telemetry: true },
 		});

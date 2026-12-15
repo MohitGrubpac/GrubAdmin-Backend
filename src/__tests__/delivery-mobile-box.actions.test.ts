@@ -14,7 +14,7 @@ const mockPrisma = {
 	box: {
 		update: mock(async (args: { data: { telemetry: { upsert: { create: object; update: object } } } }) => ({
 			id: "box-ulid", box_display_id: "GP-1",
-			telemetry: { dual_zone_status: "on", zone2_status: "on", ...args.data.telemetry.upsert.update },
+			telemetry: { dual_zone_status: "on", zone1_status: "on", zone2_status: "on", ...args.data.telemetry.upsert.update },
 		})),
 		findFirst: mock(() => Promise.resolve(null)),
 		updateMany: mock(() => Promise.resolve({ count: 1 })),
@@ -217,7 +217,7 @@ describe("delivery-mobile zone settings", () => {
 	beforeEach(() => {
 		mockPrisma.box.update.mockClear();
 		mockPrisma.vertical_delivery_employee_box.findFirst.mockResolvedValue({
-			status: "shared", box: { id: "box-ulid" },
+			status: "shared", box: { id: "box-ulid", telemetry: { zone1_status: "on", zone2_status: "on" } },
 		} as any);
 	});
 
@@ -228,13 +228,23 @@ describe("delivery-mobile zone settings", () => {
 				const response = await send({ [field]: enabled });
 				expect(response.status).toBe(200);
 				const settings = await response.json();
-				expect(settings).toMatchObject({ [field]: enabled, is_dual_zone: true });
+				expect(settings).toMatchObject({ [field]: enabled, is_dual_zone: enabled });
 				if (zone === 1) expect(settings).toMatchObject({ zone_2_status: true });
-				const data = { ["zone" + zone + "_status"]: enabled ? "on" : "off" };
+				const data = { ["zone" + zone + "_status"]: enabled ? "on" : "off", dual_zone_status: enabled ? "on" : "off" };
 				expect(mockPrisma.box.update.mock.calls[0]![0].data.telemetry.upsert)
 					.toEqual({ create: data, update: data });
 			});
 		}
+	}
+
+	for (const mode of [true, false]) {
+		test("main switch sets both zone states for mode " + mode, async () => {
+			const response = await send({ is_dual_zone: mode });
+			expect(response.status).toBe(200);
+			expect(await response.json()).toMatchObject({
+				is_dual_zone: mode, zone_1_status: true, zone_2_status: mode,
+			});
+		});
 	}
 
 	test("mixed settings persist both zones and existing fields together", async () => {
