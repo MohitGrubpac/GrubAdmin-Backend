@@ -37,7 +37,7 @@ jobs:
         run: bun run db:generate
 
       - name: Test
-        run: bun test
+        run: bun test --isolate
 
       - name: Build
         run: bun run build
