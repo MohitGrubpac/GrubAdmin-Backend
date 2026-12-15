@@ -34,6 +34,8 @@ export const updateBoxSettingsBodyValidator = zValidator(
 	z
 		.object({
 			is_dual_zone: z.boolean().optional(),
+			zone_1_status: z.boolean().optional(),
+			zone_2_status: z.boolean().optional(),
 			zone_1_temp: z.number().optional(),
 			zone_2_temp: z.number().optional(),
 			advert_display_enabled: z.boolean().optional(),
