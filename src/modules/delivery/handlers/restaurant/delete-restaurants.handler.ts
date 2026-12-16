@@ -15,6 +15,7 @@ const bodyValidator = zValidator(
             .ulid("Please provide a valid restaurant id")
             .array()
             .min(1, "Please provide at least one id"),
+        resource_status: z.enum(["assign", "unassign"]).optional(),
         destination_restaurant_id: z.string().ulid().nullable().optional().or(z.literal("")),
     }),
     (r) => {
@@ -27,7 +28,7 @@ export const deleteRestaurantsHandler = createHandlers(
     bodyValidator,
     async (context) => {
         const { client_id } = context.var;
-        const { ids, destination_restaurant_id } = context.req.valid("json");
+        const { ids, resource_status, destination_restaurant_id } = context.req.valid("json");
 
         const finalDestinationId =
             destination_restaurant_id === "" || destination_restaurant_id === null || destination_restaurant_id === undefined
@@ -45,6 +46,7 @@ export const deleteRestaurantsHandler = createHandlers(
         const result = await deleteRestaurants({
             ids,
             client_id,
+            resource_status,
             destination_restaurant_id: finalDestinationId,
         });
 
