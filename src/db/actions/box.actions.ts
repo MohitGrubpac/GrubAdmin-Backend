@@ -121,6 +121,10 @@ export const getHandlerStatus = (box: any) => {
 };
 
 
+// Only an explicit "on" enables a component at creation.
+const initialHardwareStatus = (state?: hardware_state | null) =>
+	state === "on" ? "on" : "off";
+
 interface CreateBoxArgs {
 	box_display_id: string;
 	name?: string;
@@ -145,6 +149,11 @@ interface CreateBoxArgs {
 	turn_signal_status?: hardware_state | null;
 	memory_percentage?: number | null;
 	save_to_memory_status?: hardware_state | null;
+	light_status?: hardware_state | null;
+	dual_zone_status?: hardware_state | null;
+	charging_status?: hardware_state | null;
+	zone1_status?: hardware_state | null;
+	zone2_status?: hardware_state | null;
 	battery_percentage?: number | null;
 	ext_temp?: number | null;
 	connection_employee_id?: string | null;
@@ -162,23 +171,28 @@ export const createBox = async (args: CreateBoxArgs) => {
 			connection_employee_id: args.connection_employee_id,
 			telemetry: {
 				create: {
-					power_status: args.power_status,
+					power_status: initialHardwareStatus(args.power_status),
 					health_status: args.health_status,
-					ioniser_status: args.ioniser_status,
-					gyrosensor_status: args.gyrosensor_status,
-					wifi_status: args.wifi_status,
-					bluetooth_status: args.bluetooth_status,
-					sim_status: args.sim_status,
-					gps_status: args.gps_status,
-					solar_status: args.solar_status,
-					camera_status: args.camera_status,
-					adas_status: args.adas_status,
-					port_big_status: args.port_big_status,
-					port_small_status: args.port_small_status,
-					turn_signal_status: args.turn_signal_status,
+					ioniser_status: initialHardwareStatus(args.ioniser_status),
+					gyrosensor_status: initialHardwareStatus(args.gyrosensor_status),
+					wifi_status: initialHardwareStatus(args.wifi_status),
+					bluetooth_status: initialHardwareStatus(args.bluetooth_status),
+					sim_status: initialHardwareStatus(args.sim_status),
+					gps_status: initialHardwareStatus(args.gps_status),
+					solar_status: initialHardwareStatus(args.solar_status),
+					camera_status: initialHardwareStatus(args.camera_status),
+					adas_status: initialHardwareStatus(args.adas_status),
+					port_big_status: initialHardwareStatus(args.port_big_status),
+					port_small_status: initialHardwareStatus(args.port_small_status),
+					turn_signal_status: initialHardwareStatus(args.turn_signal_status),
 					memory_percentage: args.memory_percentage,
-					save_to_memory_status: args.save_to_memory_status,
-					advert_screen_status: args.advert_screen_status,
+					save_to_memory_status: initialHardwareStatus(args.save_to_memory_status),
+					advert_screen_status: initialHardwareStatus(args.advert_screen_status),
+					light_status: initialHardwareStatus(args.light_status),
+					dual_zone_status: initialHardwareStatus(args.dual_zone_status),
+					charging_status: initialHardwareStatus(args.charging_status),
+					zone1_status: initialHardwareStatus(args.zone1_status),
+					zone2_status: initialHardwareStatus(args.zone2_status),
 					battery_percentage: args.battery_percentage,
 					ext_temp: args.ext_temp,
 				},

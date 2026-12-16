@@ -83,6 +83,8 @@ export const SIMULATOR_DEFAULT_LAT = process.env.SIMULATOR_DEFAULT_LAT;
 export const SIMULATOR_DEFAULT_LNG = process.env.SIMULATOR_DEFAULT_LNG;
 
 /** Production values: see .env.production.example (IPs removed from code). */
+export const ADMIN_FRONTEND_URL = process.env.ADMIN_FRONTEND_URL;
+export const DELIVERY_FRONTEND_URL = process.env.DELIVERY_FRONTEND_URL;
 export const FRONTEND_URL = process.env.FRONTEND_URL as string;
 /** Hospitality portal origin — optional in dev (falls back to http://localhost:3000); required in production. */
 export const HOSPITALITY_FRONTEND_URL = process.env.HOSPITALITY_FRONTEND_URL as string | undefined;
