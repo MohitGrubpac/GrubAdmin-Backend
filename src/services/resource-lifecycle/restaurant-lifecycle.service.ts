@@ -296,12 +296,21 @@ export class RestaurantLifecycleService {
     ids: string[],
     client_id: string,
     destination_restaurant_id: string | null,
+    resource_status?: "assign" | "unassign",
   ): Promise<{
     deleted_count: number;
     deleted_restaurant_ids: string[];
     affected_box_ids: string[];
     affected_employee_count: number;
   }> {
+    const unassign = resource_status === "unassign";
+    if (unassign && destination_restaurant_id) {
+      throw new APIError("Unassign cannot include a destination restaurant.", undefined, undefined, 400);
+    }
+    if (resource_status === "assign" && !destination_restaurant_id) {
+      throw new APIError("Reassignment requires a destination restaurant.", undefined, undefined, 400);
+    }
+
     return prisma.$transaction(async (tx) => {
       const lock = await this.acquireLocks(ids, tx);
       if (!lock.acquired) {
@@ -400,7 +409,7 @@ export class RestaurantLifecycleService {
 
       if (
         (activeBoxIdsResult.length > 0 || activeEmployeeCount > 0) &&
-        !destination_restaurant_id
+        !destination_restaurant_id && !unassign
       ) {
         throw new APIError(
           "Cannot delete restaurant(s) with active resources (employees/boxes) assigned unless a destination restaurant is provided for reassignment.",
