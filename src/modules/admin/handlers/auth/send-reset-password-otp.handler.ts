@@ -4,7 +4,8 @@ import { getUniqueAdmin } from "@/db/actions/admin.actions.ts";
 import { saveOtp } from "@/db/actions/otp.actions.ts";
 import type { APIResponse } from "@/types/api";
 import { services } from "@/services";
-import { FRONTEND_URL, MAIL } from "@/configs/env.ts";
+import { passwordResetUrl } from "@/utils/password-reset-url.ts";
+import { MAIL } from "@/configs/env.ts";
 import crypto from "crypto";
 
 export const sentResetPasswordOtpHandler = createHandlers(
@@ -13,6 +14,7 @@ export const sentResetPasswordOtpHandler = createHandlers(
 		const { email } = context.req.valid("json");
 		const normalizedEmail = email.trim().toLowerCase();
 
+		const resetUrl = passwordResetUrl("admin");
 		const admin = await getUniqueAdmin({
 			email: normalizedEmail,
 		});
@@ -37,12 +39,10 @@ export const sentResetPasswordOtpHandler = createHandlers(
 			return context.json<APIResponse>({ success: true, code: 200 }, 200);
 		}
 
-		if (!FRONTEND_URL) {
-			throw new Error("FRONTEND_URL is required for reset password links.");
-		}
-
 		const otp_id = updatedOtpRecord.otp_id;
-		const resetUrl = `${FRONTEND_URL.replace(/\/$/, "")}/reset-password?token=${token}&email=${encodeURIComponent(normalizedEmail)}&link_id=${otp_id}`;
+		resetUrl.searchParams.set("token", token);
+		resetUrl.searchParams.set("email", normalizedEmail);
+		resetUrl.searchParams.set("link_id", String(otp_id));
 
 		await services.mailer.sendEmail({
 			from: MAIL,

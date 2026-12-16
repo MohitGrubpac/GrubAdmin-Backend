@@ -710,7 +710,7 @@ export const getVerticalDeliveryEmployees = async (
 
 	let finalWhere: Prisma.vertical_delivery_employeeWhereInput = whereClause;
 
-	if (include_all_managers) {
+	if (include_all_managers && !query) {
 		const { client_id, ...filters } = whereClause;
 		finalWhere = {
 			client_id,
@@ -750,6 +750,7 @@ export const getVerticalDeliveryEmployees = async (
 
 	const queryArgs: Prisma.vertical_delivery_employeeFindManyArgs = {
 		where: finalWhere,
+		omit: { password: true },
 		skip:
 			!fetchAll && pageNumber && pageSize
 				? (pageNumber - 1) * pageSize
@@ -815,6 +816,7 @@ export const getVerticalDeliveryEmployees = async (
 		return {
 				employees: employeesResponse.value.map((employee: any) => {
 					const {
+						password: _password,
 						vertical_delivery_employee_boxes,
 						connected_boxes,
 						_count,
@@ -909,7 +911,6 @@ export const getVerticalDeliveryEmployees = async (
 						handler_employee: {
 							...rest,
 							employee_id: rest.employee_display_id,
-							password: undefined,
 						},
 						handler_box: firstConnectedBox,
 						connected_boxes_status: connectedBoxes.length > 0,
@@ -1253,6 +1254,7 @@ interface UpdateVerticalDeliveryEmployeeByIdArgs {
 	email?: string;
 	role?: client_employee_role;
 	restaurant_id?: string | null;
+	expected_restaurant_id?: string | null;
 }
 
 export const updateVerticalDeliveryEmployeeById = async (
@@ -1280,6 +1282,28 @@ export const updateVerticalDeliveryEmployeeById = async (
 	if (!employee) {
 		throw new APIError("Employee not found", undefined, undefined, 404);
 	}
+
+	// Older forms echo the original assignment on profile saves. For intentional
+	// moves, supply the original separately (null means previously unassigned).
+	const expected = args.expected_restaurant_id !== undefined
+		? args.expected_restaurant_id
+		: restaurant_id;
+	const conflict = () => new APIError(
+		"Restaurant assignment conflict. Refresh the employee and use Reassign to change restaurants.",
+		undefined, undefined, 409,
+	);
+	if (expected !== undefined && expected !== employee.restaurant_id) {
+		throw conflict();
+	}
+
+	// Guard both write paths against a reassignment after the read.
+	const where = { id, client_id, restaurant_id: employee.restaurant_id };
+	const handleWriteError = (error: unknown): never => {
+		if (error instanceof Error && "code" in error && error.code === "P2025") {
+			throw conflict();
+		}
+		throw error;
+	};
 
 	if (restaurant_id) {
 		const restaurant = await prisma.restaurant.findUnique({
@@ -1366,7 +1390,7 @@ export const updateVerticalDeliveryEmployeeById = async (
 
 		return prisma.$transaction(async (tx) => {
 			const updated = await tx.vertical_delivery_employee.update({
-				where: { id, client_id },
+				where,
 				data: {
 					first_name,
 					last_name,
@@ -1380,7 +1404,7 @@ export const updateVerticalDeliveryEmployeeById = async (
 				},
 				omit: { password: true },
 				include: { restaurant: true },
-			});
+			}).catch(handleWriteError);
 
 			await syncVerticalEmailRegistry({
 				db: tx,
@@ -1395,7 +1419,7 @@ export const updateVerticalDeliveryEmployeeById = async (
 	}
 
 	return prisma.vertical_delivery_employee.update({
-		where: { id, client_id },
+		where,
 		data: {
 			first_name,
 			last_name,
@@ -1409,7 +1433,7 @@ export const updateVerticalDeliveryEmployeeById = async (
 		},
 		omit: { password: true },
 		include: { restaurant: true },
-	});
+	}).catch(handleWriteError);
 };
 
 // ────────────────────────────────────────────────────

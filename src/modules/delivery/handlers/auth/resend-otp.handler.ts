@@ -1,3 +1,4 @@
+import { passwordResetUrl } from "@/utils/password-reset-url.ts";
 import { createHandlers } from "@/utils/hono-factory.ts";
 import { resendOtpRequestBodyValidator } from "delivery/validators/auth.validators.ts";
 import { resolveVerticalDeliveryEmployeeForEmailAuth } from "@/db/actions/vertical-delivery-employee.actions";
@@ -71,6 +72,9 @@ export const resendOtpHandler = createHandlers(
 		if (isForgotPassword) {
 			const crypto = await import("crypto");
 			const token = crypto.randomBytes(32).toString("hex");
+			const resetUrl = passwordResetUrl("delivery");
+			resetUrl.searchParams.set("token", token);
+			resetUrl.searchParams.set("email", employeeEmail);
 			const { saveOtp } = await import("@/db/actions/otp.actions.ts");
 			const updatedOtpRecord = await saveOtp({
 				otp_id: sentOtp.otp_id,
@@ -84,7 +88,7 @@ export const resendOtpHandler = createHandlers(
 			}
 			otp_id = updatedOtpRecord.otp_id;
 
-			const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password?token=${token}&email=${encodeURIComponent(employeeEmail)}&link_id=${otp_id}`;
+			resetUrl.searchParams.set("link_id", String(otp_id));
 			await services.mailer.sendEmail({
 				from: "ankan@sqaby.com",
 				subject: "Delivery Portal - Reset Password Link",
