@@ -569,6 +569,7 @@ export const suspendRestaurantResources = async (
 // ────────────────────────────────────────────
 
 interface DeleteRestaurantsArgs {
+	resource_status?: "assign" | "unassign";
 	client_id: string;
 	ids: string[];
 	destination_restaurant_id?: string | null;
@@ -583,6 +584,7 @@ export const deleteRestaurants = async (args: DeleteRestaurantsArgs) => {
 		ids,
 		client_id,
 		destination_restaurant_id ?? null,
+		args.resource_status,
 	);
 };
 
