@@ -22,6 +22,7 @@ const bodyValidator = zValidator(
         joining_date: z.coerce.date().optional(),
         role: z.union([z.literal("manager"), z.literal("delivery")]).optional(),
         restaurant_id: z.ulid().nullable().optional(),
+        expected_restaurant_id: z.ulid().nullable().optional(),
     }),
     (r) => { if (!r.success) validatorErrorHandler(r.error); },
 );
