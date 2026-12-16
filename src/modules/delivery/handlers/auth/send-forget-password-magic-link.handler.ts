@@ -1,4 +1,4 @@
-import { deliveryResetUrl } from "./delivery-reset-url.ts";
+import { passwordResetUrl } from "@/utils/password-reset-url.ts";
 import { createHandlers } from "@/utils/hono-factory.ts";
 import { sendForgetPasswordMagicLinkRequestBodyValidator } from "delivery/validators/auth.validators.ts";
 import { resolveVerticalDeliveryEmployeeForEmailAuth } from "@/db/actions/vertical-delivery-employee.actions";
@@ -42,7 +42,9 @@ export const sendForgetPasswordMagicLinkHandler = createHandlers(
 
 		// Generate a unique token for password reset
 		const token = crypto.randomBytes(32).toString("hex");
-		const resetUrl = deliveryResetUrl(employeeEmail, token);
+		const resetUrl = passwordResetUrl("delivery");
+		resetUrl.searchParams.set("token", token);
+		resetUrl.searchParams.set("email", employeeEmail);
 
 		const updatedOtpRecord = await saveOtp({
 			otp_id: undefined,

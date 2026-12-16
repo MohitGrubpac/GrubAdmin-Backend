@@ -25,7 +25,7 @@ app.onError((error, c) => c.json({}, "code" in error && error.code === 503 ? 503
 
 function request(path: string, origin?: string) {
 	mock.module("@/configs/env.ts", () => ({
-		DELIVERY_FRONTEND_URL: origin, FRONTEND_URL: "https://admin.example.com",
+		DELIVERY_FRONTEND_URL: origin, ADMIN_FRONTEND_URL: "https://other.example.org", FRONTEND_URL: "https://admin.example.com",
 	}));
 	return app.request(path, {
 		method: "POST", headers: { "Content-Type": "application/json" },
@@ -36,7 +36,7 @@ function request(path: string, origin?: string) {
 for (const path of ["/send", "/resend"]) {
 	test(path + " uses the configured Delivery portal and preserves link parameters", async () => {
 		for (const env of ["staging", "preprod", "v1"]) {
-			const origin = "https://delivery-" + env + ".grubpacuat.com";
+			const origin = "https://fleet-" + env + ".example.org";
 			expect((await request(path, origin + "/")).status).toBe(200);
 			const link = new URL(sendEmail.mock.calls.at(-1)![0].text.split("\n")[1]!);
 			expect(link.origin).toBe(origin);
@@ -50,7 +50,7 @@ for (const path of ["/send", "/resend"]) {
 	test(path + " rejects missing or incorrect configuration before saving or sending", async () => {
 		const saved = saveOtp.mock.calls.length;
 		const sent = sendEmail.mock.calls.length;
-		for (const origin of [undefined, "https://admin.example.com", "invalid"]) {
+		for (const origin of [undefined, "http://invalid.example", "invalid", "https://example.com/login"]) {
 			expect((await request(path, origin)).status).toBe(503);
 		}
 		expect(saveOtp.mock.calls.length).toBe(saved);
