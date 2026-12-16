@@ -1,3 +1,4 @@
+import { deliveryResetUrl } from "./delivery-reset-url.ts";
 import { createHandlers } from "@/utils/hono-factory.ts";
 import { sendForgetPasswordMagicLinkRequestBodyValidator } from "delivery/validators/auth.validators.ts";
 import { resolveVerticalDeliveryEmployeeForEmailAuth } from "@/db/actions/vertical-delivery-employee.actions";
@@ -41,6 +42,7 @@ export const sendForgetPasswordMagicLinkHandler = createHandlers(
 
 		// Generate a unique token for password reset
 		const token = crypto.randomBytes(32).toString("hex");
+		const resetUrl = deliveryResetUrl(employeeEmail, token);
 
 		const updatedOtpRecord = await saveOtp({
 			otp_id: undefined,
@@ -56,8 +58,7 @@ export const sendForgetPasswordMagicLinkHandler = createHandlers(
 
 		const otp_id = updatedOtpRecord.otp_id;
 
-		// Create reset password URL
-		const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/reset-password?token=${token}&email=${encodeURIComponent(employeeEmail)}&link_id=${otp_id}`;
+		resetUrl.searchParams.set("link_id", String(otp_id));
 
 		await services.mailer.sendEmail({
 			from: "ankan@sqaby.com",
