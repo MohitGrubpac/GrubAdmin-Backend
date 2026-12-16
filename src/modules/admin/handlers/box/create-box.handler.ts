@@ -3,7 +3,6 @@ import { authGuard } from "@/middlewares/auth";
 import { createBoxRequestBodyValidator } from "@/modules/admin/validators/box.validators.ts";
 import type {
 	box,
-	hardware_state,
 	box_health_status,
 	box_status,
 } from "@/db/types";
@@ -28,7 +27,6 @@ interface ResponseData {
  * - Returns the normalized value or throws a descriptive APIError
  */
 const VALID_STATUS = ["active", "suspended"] as const;
-const VALID_HARDWARE_STATE = ["on", "off", "unknown"] as const;
 const VALID_HEALTH_STATUS = ["healthy", "critical", "attention"] as const;
 
 const STATUS_ALIASES: Record<string, string> = {
@@ -86,13 +84,14 @@ export const createBoxHandler = createHandlers(
 			name,
 			vertical,
 			vehicle_number,
+			status: rawStatus,
+			health_status: rawHealth,
+			battery_percentage,
+			...hardware
 		} = body;
 
-		const status = normalizeStatus(body.status, "Status", VALID_STATUS, STATUS_ALIASES, "active") as box_status;
-		const power_status = normalizeStatus(body.power_status, "Power status", VALID_HARDWARE_STATE) as hardware_state;
-		const ioniser_status = normalizeStatus(body.ioniser_status, "Ioniser status", VALID_HARDWARE_STATE) as hardware_state;
-		const health_status = normalizeStatus(body.health_status, "Health status", VALID_HEALTH_STATUS, HEALTH_ALIASES) as box_health_status;
-		const battery_percentage = body.battery_percentage;
+		const status = normalizeStatus(rawStatus, "Status", VALID_STATUS, STATUS_ALIASES, "active") as box_status;
+		const health_status = normalizeStatus(rawHealth, "Health status", VALID_HEALTH_STATUS, HEALTH_ALIASES) as box_health_status;
 
 		const verticalData = await getVertical(vertical);
 		if (!verticalData) {
@@ -107,9 +106,8 @@ export const createBoxHandler = createHandlers(
 				vertical_id: vertical,
 				vehicle_number: vehicle_number ?? null,
 				status,
-				power_status: power_status ?? null,
+				...hardware,
 				health_status: health_status ?? null,
-				ioniser_status: ioniser_status ?? null,
 				battery_percentage: battery_percentage ?? null,
 			});
 		} catch (error: any) {

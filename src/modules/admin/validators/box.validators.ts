@@ -3,6 +3,10 @@ import { z } from "zod";
 import { validatorErrorHandler } from "@/utils/zod.ts";
 import { BOX_VERTICALS, LONG_PAGE_SIZE, PAGE_SIZE } from "@/configs/constants.ts";
 
+const initialHardwareState = z.string().trim().toLowerCase()
+	.pipe(z.enum(["on", "off", "unknown"]))
+	.nullish();
+
 export const createBoxRequestBodyValidator = zValidator(
 	"json",
 	z.object({
@@ -25,9 +29,27 @@ export const createBoxRequestBodyValidator = zValidator(
 		}),
 		vehicle_number: z.string().trim().optional().nullable(),
 		status: z.string().trim().optional().default("active"),
-		power_status: z.string().trim().optional().nullable(),
 		health_status: z.string().trim().optional().nullable(),
-		ioniser_status: z.string().trim().optional().nullable(),
+		power_status: initialHardwareState,
+		ioniser_status: initialHardwareState,
+		adas_status: initialHardwareState,
+		bluetooth_status: initialHardwareState,
+		camera_status: initialHardwareState,
+		gps_status: initialHardwareState,
+		gyrosensor_status: initialHardwareState,
+		port_big_status: initialHardwareState,
+		port_small_status: initialHardwareState,
+		save_to_memory_status: initialHardwareState,
+		sim_status: initialHardwareState,
+		solar_status: initialHardwareState,
+		turn_signal_status: initialHardwareState,
+		wifi_status: initialHardwareState,
+		advert_screen_status: initialHardwareState,
+		light_status: initialHardwareState,
+		dual_zone_status: initialHardwareState,
+		charging_status: initialHardwareState,
+		zone1_status: initialHardwareState,
+		zone2_status: initialHardwareState,
 		battery_percentage: z.coerce
 			.number({ error: "Battery percentage must be a number" })
 			.int("Battery percentage must be an integer between 0 and 100")
