@@ -31,7 +31,7 @@ export class BoxLifecycleService implements ResourceLifecycleService {
     tx: TransactionClient,
   ): Promise<string[]> {
     const rbs = await tx.restaurant_box.findMany({
-      where: { restaurant_id: { in: restaurant_ids } },
+      where: { restaurant_id: { in: restaurant_ids }, status: "shared" },
       select: { box_id: true },
     });
     return [...new Set(rbs.map((rb) => rb.box_id))];

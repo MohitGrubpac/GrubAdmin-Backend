@@ -922,10 +922,17 @@ export const getDeliveryGrubpacList = async (args: GetDeliveryGrubpacListArgs) =
 		await Promise.all(
 			keys.map(async (key) => {
 				if (key !== "on" && key !== "off") return;
+				// The off group also contains unknown devices. Keep an explicit filter exact.
+				if (args.power_status && (args.power_status === "on") !== (key === "on")) {
+					if (requested) {
+						groups[key] = { array: [], count: 0, pagination: calculatePagination(page, limit, 0) };
+					}
+					return;
+				}
 				const result = await fetchDeliveryBoxPage({
 					...baseArgs,
 					include_configs: true,
-					power_status: key === "on" ? "on" : undefined,
+					power_status: key === "on" ? "on" : args.power_status,
 					power_status_exclude: key === "off" ? "on" : undefined,
 				});
 				totalCount += result.count;

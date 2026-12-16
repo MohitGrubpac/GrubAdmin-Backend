@@ -316,7 +316,7 @@ export class RestaurantLifecycleService {
       const restaurants = await tx.restaurant.findMany({
         where: { id: { in: ids }, client_id },
         include: {
-          restaurant_boxes: true,
+          restaurant_boxes: { where: { status: "shared" } },
           client: true,
         },
       });
