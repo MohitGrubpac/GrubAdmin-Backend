@@ -9,6 +9,7 @@ import {
 	sentResetPasswordOtpHandler,
 	confirmResetPasswordHandler,
 	resendResetPasswordOtpHandler,
+	validateResetLinkHandler,
 } from "./handlers/auth";
 import { ADMIN_AUTH_RATE_MAX } from "@/configs/env";
 import { rateLimit } from "@/middlewares/rate-limit";
@@ -123,6 +124,7 @@ adminRouter.post(
 	otpRateLimit,   // Brute-force protection: 4-digit OTP has only 10,000 combinations
 	...confirmResetPasswordHandler,
 );
+adminRouter.get("/auth/reset-password/validate", ...validateResetLinkHandler);
 
 /**
  * Name: Config Router

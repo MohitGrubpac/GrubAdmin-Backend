@@ -14,6 +14,24 @@ export const adminErrorTemplates: ErrorTemplateMap = {
 			error_toast_title: "Permission Denied",
 			error_toast_description: "Your administrative role does not allow this modification.",
 		},
+		LOGIN_INVALID: {
+			message: "Invalid email or password.",
+			code: 401,
+			error_toast_title: "Login Failed",
+			error_toast_description: "The email or password you entered is incorrect. Please try again.",
+		},
+		OTP_INVALID: {
+			message: "The OTP you entered is incorrect. Please try again.",
+			code: 400,
+			error_toast_title: "Invalid OTP",
+			error_toast_description: "The code you entered does not match. Please check and try again.",
+		},
+		OTP_EXPIRED: {
+			message: "Your OTP has expired. Please request a new one.",
+			code: 400,
+			error_toast_title: "OTP Expired",
+			error_toast_description: "The verification code has expired. Click Resend to get a new one.",
+		},
 	},
 	account: {
 		UPDATE_RESTRICTION: {

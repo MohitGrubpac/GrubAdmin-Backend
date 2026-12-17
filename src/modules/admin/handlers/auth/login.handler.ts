@@ -26,7 +26,7 @@ export const loginHandler = createHandlers(
 
 		if (!admin) {
 			logger.warn(`Login failed - invalid credentials: ${normalizedEmail}`);
-			throw new APIError(undefined, "admin.account.INVALID_PASSWORD", undefined, 401);
+			throw new APIError(undefined, "admin.auth.LOGIN_INVALID", undefined, 401);
 		}
 
 		if (!admin.user.password) {
@@ -35,8 +35,8 @@ export const loginHandler = createHandlers(
 		}
 
 		if (admin.user.status === "suspended") {
-			logger.warn(`Login failed - invalid credentials: ${normalizedEmail}`);
-			throw new APIError(undefined, "admin.account.INVALID_PASSWORD", undefined, 401);
+			logger.warn(`Login failed - suspended account: ${normalizedEmail}`);
+			throw new APIError(undefined, "admin.auth.LOGIN_INVALID", undefined, 401);
 		}
 
 		const isCorrectPassword = await Bcrypt.compareHash({
@@ -46,7 +46,7 @@ export const loginHandler = createHandlers(
 
 		if (!isCorrectPassword) {
 			logger.warn(`Login failed - invalid password: ${normalizedEmail}`);
-			throw new APIError(undefined, "admin.account.INVALID_PASSWORD", undefined, 401);
+			throw new APIError(undefined, "admin.auth.LOGIN_INVALID", undefined, 401);
 		}
 
 		if (admin.user.status === "unassigned") {

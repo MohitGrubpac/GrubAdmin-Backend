@@ -53,12 +53,8 @@ export const verifyOtpRequestBodyValidator = zValidator(
 				error: "Please provide an otp",
 			})
 			.trim()
-			.min(4, {
-				error: "Otp must be 4 characters long!",
-			})
-			.max(4, {
-				error: "Otp must be 4 characters long!",
-			}),
+			.length(4, { error: "OTP must be exactly 4 digits." })
+			.regex(/^\d{4}$/, { error: "OTP must contain digits only." }),
 	}),
 	(response) => {
 		if (!response.success) {

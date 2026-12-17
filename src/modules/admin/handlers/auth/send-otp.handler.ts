@@ -56,10 +56,11 @@ export const sendOtpHandler = createHandlers(
 		});
 
 
-return context.json<APIResponse>({
-	success: true,
-	code: 200,
-});
+		return context.json<APIResponse<{ expires_in: number }>>({
+			success: true,
+			code: 200,
+			data: { expires_in: 300 },
+		});
 	},
 );
 
