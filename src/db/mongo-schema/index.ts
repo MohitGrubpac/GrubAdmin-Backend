@@ -15,4 +15,5 @@ export * from "./hospitality-transfer-ownership-otp.model.ts";
 export * from "./hospitality-employee-otp.model.ts";
 export * from "./camping-consumer-otp.model.ts";
 export * from "./medical-location-share.model.ts";
+export * from "./telemetry.model.ts";
 
