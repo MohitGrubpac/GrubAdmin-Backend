@@ -156,10 +156,15 @@ export class Permission {
 		for (const [topic, values] of Object.entries(requestedPermissions)) {
 			if (!Array.isArray(values)) continue;
 			const callerRaw = callerPermissions?.[topic];
+			// callerRaw may be a string[] (normal roles) or Record<string,string>
+			// (super-admin format from getAllPermissions). Handle both.
+			const callerList: unknown[] = Array.isArray(callerRaw)
+				? callerRaw
+				: callerRaw && typeof callerRaw === "object"
+					? Object.values(callerRaw as Record<string, unknown>)
+					: [];
 			const callerSet = new Set(
-				(Array.isArray(callerRaw) ? callerRaw : []).map((perm) =>
-					String(perm).trim().toLowerCase(),
-				),
+				callerList.map((perm) => String(perm).trim().toLowerCase()),
 			);
 
 			for (const value of values) {
