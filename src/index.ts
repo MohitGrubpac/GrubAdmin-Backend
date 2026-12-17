@@ -3,14 +3,16 @@ import { logger } from "@/utils/logger";
 import { PORT } from "@/configs/env";
 import { prisma } from "@/db";
 import mongoose from "mongoose";
+import { errorReporter } from "@/services/error-reporter";
 
 // Prevent process crashes from unhandled promise rejections and exceptions.
 // Log the error with full context and let the process continue serving.
-process.on("unhandledRejection", (reason, promise) => {
+process.on("unhandledRejection", (reason) => {
 	logger.error("Unhandled promise rejection (process will continue)", {
 		reason: reason instanceof Error ? reason.message : String(reason),
 		stack: reason instanceof Error ? reason.stack : undefined,
 	});
+	void errorReporter.report(reason, "unhandled_rejection");
 });
 
 process.on("uncaughtException", (error) => {
@@ -18,6 +20,7 @@ process.on("uncaughtException", (error) => {
 		message: error.message,
 		stack: error.stack,
 	});
+	void errorReporter.report(error, "uncaught");
 });
 
 let shuttingDown = false;
@@ -101,6 +104,7 @@ const bunServer = Bun.serve({
 		logger.error(`Server error: ${error.message}`, {
 			stack: error.stack,
 		});
+		void errorReporter.report(error, "bun_server");
 		return new Response(
 			JSON.stringify({
 				success: false,

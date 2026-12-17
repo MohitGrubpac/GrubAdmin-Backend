@@ -6,6 +6,7 @@ import { JsonWebTokenError } from "jsonwebtoken";
 import { ZodError } from "zod";
 import { type StatusCode } from "hono/utils/http-status";
 import { logger } from "@/utils/logger";
+import { errorReporter } from "@/services/error-reporter";
 
 /** Runtime check — avoids frozen NODE_ENV from env module load (testable). */
 export const isProductionErrorSanitizationEnabled = (): boolean =>
@@ -78,20 +79,54 @@ const respondError = (
 	status: 400 | 401 | 403 | 404 | 429 | 500 | 503,
 ) => ctx.json(sanitizeClientErrorPayload(body, status), { status });
 
+const SENSITIVE_KEYS = new Set([
+	"password", "pass", "token", "secret", "key", "auth",
+	"authorization", "credential", "otp", "pin", "cvv",
+]);
+
+function redact(obj: unknown, depth = 0): unknown {
+	if (depth > 5 || obj === null || typeof obj !== "object") return obj;
+	if (Array.isArray(obj)) return obj.map((v) => redact(v, depth + 1));
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+		out[k] = SENSITIVE_KEYS.has(k.toLowerCase()) ? "[REDACTED]" : redact(v, depth + 1);
+	}
+	return out;
+}
+
 /**
- * Extract a structured context object for error logging.
+ * Extract a structured context object for error logging, including request body and query params.
  */
-const getErrorContext = (ctx: Context) => ({
-	path: ctx.req.path,
-	method: ctx.req.method,
-	client_id: ctx.get("client_id"),
-	user_id: ctx.get("user_id"),
-	request_id: (ctx as any).requestId || ctx.req.header("x-request-id") || "unknown",
-});
+const getErrorContext = async (ctx: Context) => {
+	const base = {
+		path: ctx.req.path,
+		method: ctx.req.method,
+		client_id: ctx.get("client_id"),
+		user_id: ctx.get("user_id"),
+		request_id: (ctx as any).requestId || ctx.req.header("x-request-id") || "unknown",
+		query: Object.fromEntries(new URL(ctx.req.url).searchParams.entries()),
+		body: undefined as unknown,
+	};
+
+	try {
+		const contentType = ctx.req.header("content-type") ?? "";
+		if (contentType.includes("application/json")) {
+			const raw = await ctx.req.json();
+			base.body = redact(raw);
+		}
+	} catch {
+		// body already consumed or not JSON — skip silently
+	}
+
+	return base;
+};
 
 export const globalErrorHandler = async (error: unknown, ctx: Context) => {
-	const errCtx = getErrorContext(ctx);
+	const errCtx = await getErrorContext(ctx);
 	const client_id = errCtx.client_id;
+
+	// Report 5xx-worthy errors — skips 4xx, ZodError, JWT, infra 503s automatically
+	void errorReporter.report(error, "http", errCtx);
 
 	// Structured error log with all context fields
 	const errorLog: Record<string, unknown> = {
