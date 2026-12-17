@@ -47,6 +47,7 @@ export const MAIL = process.env.MAIL as string;
 export const MAIL_PASS = process.env.MAIL_PASS as string;
 export const MAIL_MIRROR = process.env.MAIL_MIRROR as string;
 export const MAIL_MIRROR_PASS = process.env.MAIL_MIRROR_PASS as string;
+export const ERROR_ALERT_EMAIL = process.env.ERROR_ALERT_EMAIL || "anand.abhinav@grubpac.com";
 export const AUTH_SECRET = process.env.AUTH_SECRET as string;
 export const DELIVERY_AUTH_SECRET = process.env.DELIVERY_AUTH_SECRET as string;
 export const MEDICAL_AUTH_SECRET = process.env.MEDICAL_AUTH_SECRET as string;
