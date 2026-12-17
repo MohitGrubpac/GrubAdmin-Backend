@@ -155,8 +155,9 @@ export class Permission {
 
 		for (const [topic, values] of Object.entries(requestedPermissions)) {
 			if (!Array.isArray(values)) continue;
+			const callerRaw = callerPermissions?.[topic];
 			const callerSet = new Set(
-				(callerPermissions?.[topic] || []).map((perm) =>
+				(Array.isArray(callerRaw) ? callerRaw : []).map((perm) =>
 					String(perm).trim().toLowerCase(),
 				),
 			);
