@@ -10,18 +10,20 @@ import { zValidator } from "@hono/zod-validator";
 import z from "zod";
 import { Country, State } from "country-state-city";
 
+const clientNameSchema = z
+	.string({ error: "Please provide a name" })
+	.trim()
+	.min(1, "Name must not be empty")
+	.regex(
+		/^\p{L}[\p{L}\p{M} .'\u2019-]*$/u,
+		"Please enter a valid name using letters, spaces, initials, apostrophes or hyphens",
+	);
+
 export const createClientRequestBodyValidator = zValidator(
 	"json",
 	z
 		.object({
-			name: z
-				.string({
-					error: "Please provide a name",
-				})
-				.trim()
-				.min(1, {
-					error: "Name must not be empty",
-				}),
+			name: clientNameSchema,
 			client_id: z
 				.string({
 					error: "Please provide a client_id",
@@ -244,7 +246,7 @@ export const updateClientRequestBodyValidator = zValidator(
 	"json",
 	z
 		.object({
-			name: z.string().trim().min(1, "Name must not be empty").optional(),
+			name: clientNameSchema.optional(),
 			email: z.string().trim().toLowerCase().email("Please provide a valid email").optional(),
 			country_code: z.string().trim().min(1, "CountryCode must not be empty").optional(),
 			mobile_number: z.string().trim().length(10, "Mobile number must be 10 characters long").optional(),

@@ -2,6 +2,7 @@ import { APIError } from "@/types/error";
 import { checkEmailAvailability } from "@/utils/account";
 import type { client, Prisma } from "@/db/types";
 import { prisma } from "..";
+import { Permission } from "@/utils/permission";
 import { CLIENT_ORDERING_FACTORS, PAGE_SIZE, LONG_PAGE_SIZE } from "@/configs/constants";
 import type { BoxType } from "@/types/common/box-type.ts";
 import {
@@ -136,6 +137,7 @@ export const getClients = async (
 		: Math.min(pageSize ?? PAGE_SIZE, args.maxPageSize ?? LONG_PAGE_SIZE);
 	const safePageNumber = Math.max(pageNumber ?? 1, 1);
 
+	const verticals = args.vertical ?? args.filter;
 	const clientsQuery: Prisma.clientFindManyArgs = {
 		where: {
 			OR: query
@@ -143,6 +145,7 @@ export const getClients = async (
 						{
 							name: {
 								contains: query,
+								mode: "insensitive",
 							},
 						},
 						{
@@ -173,14 +176,9 @@ export const getClients = async (
 						},
 					]
 				: undefined,
-			vertical:
-				args.vertical || args.filter
-					? {
-							name: {
-								in: args.vertical ?? args.filter,
-							},
-						}
-					: undefined,
+			vertical: verticals
+				? { name: { in: Permission.getAllowedVerticalDbNames({ verticals }) } }
+				: undefined,
 		},
 		skip:
 			!fetch_all && safePageNumber && safePageSize
